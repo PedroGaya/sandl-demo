@@ -4,6 +4,9 @@ use std::collections::HashMap;
 use std::fs::File;
 use std::io::{BufRead, BufReader, Read, Seek, SeekFrom};
 
+const SLICE_SIZE: u64 = KiB!(1);
+const THREADS: usize = 256;
+
 // Arguments for processing a chunk of the file
 #[derive(Debug, Args, Clone)]
 struct ChunkArgs {
@@ -112,7 +115,7 @@ fn main() -> Result<()> {
     println!("File size: {:.2} bytes", file_size as f64);
 
     // Determine number of slices
-    let num_slices = ((file_size / (MiB!(2))) as usize).max(100);
+    let num_slices = ((file_size / SLICE_SIZE) as usize).max(100);
     let chunk_size = file_size / num_slices as u64;
 
     println!(
@@ -156,7 +159,7 @@ fn main() -> Result<()> {
         slices.push(slice);
     }
 
-    let config = EngineConfig::new().num_threads(1);
+    let config = EngineConfig::new().num_threads(THREADS);
 
     // Build and run engine
     let engine = Engine::builder()
